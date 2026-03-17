@@ -69,6 +69,10 @@ Vulkan consumes shaders in an intermediate format called [SPIR-V](https://www.kh
 
 While it's not required for developing Vulkan applications, the [LunarG Vulkan SDK](https://vulkan.lunarg.com/sdk/home) provides a convenient way to install commonly used libraries and tools, some of which are used in this tutorial. It's therefore recommended to install this. When installing, be sure to select the optional GLM, Volk, SDL3 and Vulkan Memory Allocator components. Alternatively, you can download these from their respective repositories and adjust the include paths in the CMakeLists.txt file.
 
+!!! Note
+
+	On Linux distributions with up-to-date packages (e.g. Arch Linux), the sample code in this repository can also be built without the Vulkan SDK. The CMake setup in `/source` will use system SDL3, Volk and glm when available, fetch Vulkan Memory Allocator if needed, and still requires Slang to be installed separately. On Arch Linux that usually means installing `shader-slang` or `shader-slang-bin`, not the unrelated `slang` package.
+
 ## Validation layers
 
 Vulkan was designed to minimize driver overhead. While that *can* result in better performance, it also removes many of the safeguards that APIs like OpenGL had and puts that responsibility into your hands. If you misuse Vulkan the driver is free to crash. So even if your app works on one GPU, it doesn't guarantee that it works on others. On the other hand, the Vulkan specification defines valid usages for all functionality. And with the [validation layers](https://github.com/KhronosGroup/Vulkan-ValidationLayers), an easy-to-use tool to check for that exists. 

@@ -4,7 +4,13 @@
 
 #define VOLK_IMPLEMENTATION
 #include <vulkan/vulkan.h>
+#if __has_include(<volk/volk.h>)
 #include <volk/volk.h>
+#elif __has_include(<volk.h>)
+#include <volk.h>
+#else
+#error "Volk headers not found. Install the volk package or the LunarG Vulkan SDK."
+#endif
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
 #include <vector>
@@ -13,14 +19,30 @@
 #include <iostream>
 #include <fstream>
 #define VMA_IMPLEMENTATION
+#if __has_include(<vma/vk_mem_alloc.h>)
 #include <vma/vk_mem_alloc.h>
+#elif __has_include(<vk_mem_alloc.h>)
+#include <vk_mem_alloc.h>
+#else
+#error "Vulkan Memory Allocator headers not found."
+#endif
 #define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "slang/slang.h"
-#include "slang/slang-com-ptr.h"
+#if __has_include(<slang/slang.h>)
+#include <slang/slang.h>
+#include <slang/slang-com-ptr.h>
+#elif __has_include(<shader-slang/slang.h>)
+#include <shader-slang/slang.h>
+#include <shader-slang/slang-com-ptr.h>
+#elif __has_include(<slang.h>)
+#include <slang.h>
+#include <slang-com-ptr.h>
+#else
+#error "Shader Slang headers not found. Install shader-slang or the LunarG Vulkan SDK."
+#endif
 #include <ktx.h>
 #include <ktxvulkan.h>
 #define TINYOBJLOADER_IMPLEMENTATION
@@ -179,6 +201,10 @@ int main(int argc, char* argv[])
 	chk(SDL_GetWindowSize(window, &windowSize.x, &windowSize.y));
 	VkSurfaceCapabilitiesKHR surfaceCaps{};
 	chk(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(devices[deviceIndex], surface, &surfaceCaps));
+	VkExtent2D swapchainExtent{
+		.width = surfaceCaps.currentExtent.width == UINT32_MAX || surfaceCaps.currentExtent.width == 0 ? static_cast<uint32_t>(windowSize.x) : surfaceCaps.currentExtent.width,
+		.height = surfaceCaps.currentExtent.height == UINT32_MAX || surfaceCaps.currentExtent.height == 0 ? static_cast<uint32_t>(windowSize.y) : surfaceCaps.currentExtent.height,
+	};
 	// Swap chain
 	const VkFormat imageFormat{ VK_FORMAT_B8G8R8A8_SRGB };
 	VkSwapchainCreateInfoKHR swapchainCI{
@@ -187,7 +213,7 @@ int main(int argc, char* argv[])
 		.minImageCount = surfaceCaps.minImageCount,
 		.imageFormat = imageFormat,
 		.imageColorSpace = VK_COLORSPACE_SRGB_NONLINEAR_KHR,
-		.imageExtent{.width = surfaceCaps.currentExtent.width, .height = surfaceCaps.currentExtent.height },
+		.imageExtent{.width = swapchainExtent.width, .height = swapchainExtent.height },
 		.imageArrayLayers = 1,
 		.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
 		.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
